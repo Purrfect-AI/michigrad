@@ -1,49 +1,34 @@
-# Michigrad
-Pequeño Autograd con fines educativos.
+# Trabajo practico 8 - Parte uno
 
-![gatite](images/gatite.png)
+## Ejercicio 3
 
-Clon de Micrograd de [Andrej Karpathy](https://github.com/karpathy/micrograd) y básicamente comparte la misma base de código. Se mejoraron algunos aspectos de la visualización, orientados al curso de Nociones de Deep Learning para Inteligencia Artificial Generativa de Texto de [Purrfect AI](https://purrfectai.online)
+> Explicar porqué dicha arquitectura es incapaz de aprender el XOR correctamente.
 
-## Características
-Michigrad es un motor de cálculo de gradientes para valores escalares. Permite representar valores numéricos envolviendolos en objetos `Value`. Estos objetos soportan algunas de las operaciones análogas a las de los números, como la suma, la multiplicación, la división, la exponenciación, entre otras. Michigrad permite conocer el resultado de aplicar esas operaciones sobre los Values, lo que se conoce como forward pass, pero además permite generar el grafo de operaciones y dependencias necesarios para llegar al Value resultado. Este grafo puede usarse para calcular los gradientes de cualquier Value del grafo con respecto al resultado mediante el algoritmo de backpropagation que Michigrad también implenta. Esta información puede usarse para modificar los pesos W de una red neuronal respecto a una función de perdida L, con el objetivo de minimizar la función de perdida y entrenar la red neuronal.
+Hay tres razones por las cuales la red no logra aprender, y cada una de ellas contribuye a que le sea difícil aprender.
 
-## Uso de Michigrad
+**1. La función de activación ReLU detiene el gradiente.** Los valores que devuelve ReLU son: z cuando z > 0, y 0 cuando z ≤ 0. Para calcular el gradiente de los pesos, se calcula la derivada de cada una de las operaciones y se aplica la regla de la cadena en cada una de ellas, donde también está incluida ReLU.
 
-```python
-import numpy as np
-from michigrad.engine import Value
-from michigrad.visualize import show_graph
+Cuando se saca la derivada de ReLU, si z ≤ 0, entonces el gradiente en ese punto es 0. El 0 viaja hacia atrás, hasta los pesos de la neurona, y esa entrada no aporta nada a su corrección. Dado que son cuatro entradas, si esto pasa para cada una de ellas, entonces el gradiente total de sus pesos es 0, sus pesos no cambian, y esto mismo sucede en las siguientes iteraciones.
 
-# Definición de los pesos
-np.random.seed(42)
-W0 = Value(np.random.random(), name='W₀')
-W1 = Value(np.random.random(), name='W₁')
-b = Value(np.random.random(), name='b')
-print(W0)  # imprime Value(data=0.3745401188473625, grad=0, name=W₀)
+**2. La neurona se muere.** Todo esto provoca que la neurona no cambie, es decir, que la neurona se "muera": a partir de ahí, sus pesos no se actualizan más.
 
-# definición del dataset de entrenamiento
-x0 = Value(.5, name="x₀")
-x1 = Value(1., name="x₁")
-y = Value(2., name="y")
+Por ejemplo, con la semilla 3 (celda 4), una de las neuronas ocultas termina muerta: el error se estanca en 0.667 desde la época 100 y la red predice [0.33, 1.0, 0.33, 0.33] en vez de [0, 1, 1, 0].
 
-# forward pass
-yhat = x0*W0 + x1*W1 + b
-yhat.name = "ŷ"
-print(yhat)  # imprime Value(data=1.8699783076450025, grad=0, name=ŷ)
+**3. Una sola recta no alcanza.** Esto prácticamente desemboca en que la red intente aprender el XOR con una sola neurona, y para este punto hay que mencionar lo siguiente:
 
-L = (y - yhat) ** 2
-L.name = "L"
-print(L)  # imprime Value(data=0.016905640482857615, grad=0, name=L)
+En el gráfico de la celda 6 se puede apreciar que los valores (1,0) y (0,1), que dan 1, están en una diagonal, y (0,0) y (1,1), que dan 0, en la otra. Entonces, tratar de separar los valores de salida 1 de los de salida 0 con una sola recta es imposible: se necesitan al menos 2 rectas.
 
-# backward pass
-L.backward()
+La combinación de que una vez que la neurona muere sus pesos no cambian más, y del problema de separar los valores (1,0) y (0,1) con una sola recta, es lo que provoca que esta red entrenada con la función de activación ReLU no logre aprender.
 
-print(L)  # imprime Value(data=0.016905640482857615, grad=1, name=L)
-print(W0)  # imprime Value(data=0.3745401188473625, grad=-0.1300216923549975, name=W₀)
+Cabe mencionar que no es imposible que logre aprender, sino que es muy difícil. Para ver esto, veamos las semillas que se entrenaron (celda 5): se usaron 10 semillas, es decir, 10 redes entrenadas de forma independiente, para ver si lograron aprender o no. Vemos que de las 10 redes, solamente una logró aprender (la semilla 1), y que en 8 de las 9 que fallaron hay al menos una neurona muerta.
+## Ejercicio 6
+>  Explicar porqué dicha arquitectura (Tanh) es capaz de aprender el XOR correctamente.
 
-# update de los pesos en la dirección contraria al gradiente de los W
+Se debe principalmente a el Rango de las salidas esperadas. en el contexto de redes neuronales, es matematicamente mejor y mas eficiente modelar la funcion XOR en el rango de [-1,1], el cual tanh maneja de forma natural puesto que la funcion va desde -1 a 1
+Tambien hay que tener en cuenta el problema de las neuronas muertas, al estar trabajando sobre el minimo teorico para la funcion XOR (2 neuronas), la red es extremadamente sensible a los valores iniciales de los pesos, en el caso de ReLU cualquier valor negativo termina en un gradiente cero, a difenrecia de Tanh.
 
-show_graph(L, rankdir="TB",format="png")
-```
-![graph](images/graph.png)
+
+## Integrantes:
+- Sanchez Nicolai, Carlos Adrian
+- Mastrangelo, Lautaro
+- Panico, Nicolás
