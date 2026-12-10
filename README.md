@@ -24,8 +24,8 @@ Cabe mencionar que no es imposible que logre aprender, sino que es muy difícil.
 ## Ejercicio 6
 >  Explicar porqué dicha arquitectura (Tanh) es capaz de aprender el XOR correctamente.
 
-Se debe principalmente a el Rango de las salidas esperadas. en el contexto de redes neuronales, es matematicamente mejor y mas eficiente modelar la funcion XOR en el rango de [-1,1], el cual tanh maneja de forma natural puesto que la funcion va desde -1 a 1
-Tambien hay que tener en cuenta el problema de las neuronas muertas, al estar trabajando sobre el minimo teorico para la funcion XOR (2 neuronas), la red es extremadamente sensible a los valores iniciales de los pesos, en el caso de ReLU cualquier valor negativo termina en un gradiente cero, a difenrecia de Tanh.
+La red con Tanh aprende el XOR porque evita el problema de las neuronas muertas. Como la arquitectura usa el mínimo de neuronas ocultas necesarias (2 rectas), ninguna puede fallar: si una deja de aprender, la red queda con una sola recta y no puede separar el XOR. Con ReLU, cualquier neurona cuya entrada sea negativa para los cuatro puntos tiene derivada 0 y queda congelada. 
+La derivada de Tanh, 1 − tanh²(z), nunca es exactamente 0, así que ambas neuronas reciben siempre gradiente y pueden seguir ajustando su recta hasta separar los puntos. Además, Tanh conserva información de las entradas negativas (las mapea a valores negativos distintos) en lugar de aplastarlas a 0. En la practica Tanh es mas consistente para esta red minima, puede aprenderla en la gran mayoria de valores iniciales, mientras que Relu es extremadamente sensible a valores iniciales que terminan rapidamente en un gradiente 0 y la red deja de aprender
 
 
 ## Integrantes:
